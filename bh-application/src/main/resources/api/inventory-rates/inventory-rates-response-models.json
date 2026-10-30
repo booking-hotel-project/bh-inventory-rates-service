@@ -1,0 +1,301 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inventory & Rates API Response Models",
+    "version": "1.0.0",
+    "description": "Модели ответов API номерного фонда, тарифов, цен и остатков",
+    "contact": {
+      "email": "dsafoev40@gmail.com"
+    }
+  },
+  "paths": {
+  },
+  "components": {
+    "schemas": {
+      "RoomTypeResponse": {
+        "type": "object",
+        "description": "Тип номера",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название типа номера",
+            "example": "Стандарт"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Максимальная вместимость",
+            "example": 2
+          },
+          "amenities": {
+            "type": "array",
+            "description": "Удобства номера",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capacity"
+        ]
+      },
+      "RoomUnitResponse": {
+        "type": "object",
+        "description": "Физический номер гостиницы",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор номера"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "roomNumber": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Номер комнаты",
+            "example": 101
+          },
+          "status": {
+            "type": "string",
+            "description": "Текущий статус номера",
+            "enum": [
+              "OPEN",
+              "DIRTY",
+              "CLEANING",
+              "INSPECTION",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "roomTypeId",
+          "roomNumber",
+          "status"
+        ]
+      },
+      "RatePlanResponse": {
+        "type": "object",
+        "description": "Тариф типа номера",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор тарифа"
+          },
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название тарифа",
+            "example": "Гибкий"
+          },
+          "basePrice": {
+            "type": "number",
+            "description": "Базовая цена за ночь",
+            "example": 4900.00
+          },
+          "seasonalMarkupPct": {
+            "type": "number",
+            "description": "Сезонная наценка в процентах",
+            "example": 15.00
+          },
+          "discountPct": {
+            "type": "number",
+            "description": "Скидка в процентах",
+            "example": 0.00
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "description": "Условия отмены"
+          },
+          "refundable": {
+            "type": "boolean",
+            "description": "Возвратный ли тариф"
+          }
+        },
+        "required": [
+          "id",
+          "roomTypeId",
+          "name",
+          "basePrice",
+          "refundable"
+        ]
+      },
+      "PriceDayResponse": {
+        "type": "object",
+        "description": "Цена тарифа на дату",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата"
+          },
+          "price": {
+            "type": "number",
+            "description": "Цена за ночь",
+            "example": 4900.00
+          },
+          "currency": {
+            "type": "string",
+            "description": "Код валюты ISO 4217",
+            "example": "RUB"
+          }
+        },
+        "required": [
+          "date",
+          "price",
+          "currency"
+        ]
+      },
+      "InventoryDayResponse": {
+        "type": "object",
+        "description": "Остаток номеров типа на дату",
+        "properties": {
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата"
+          },
+          "totalRooms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Всего номеров",
+            "example": 5
+          },
+          "availableRooms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Доступно номеров",
+            "example": 3
+          }
+        },
+        "required": [
+          "roomTypeId",
+          "date",
+          "totalRooms",
+          "availableRooms"
+        ]
+      },
+      "AvailabilityResponse": {
+        "type": "object",
+        "description": "Предложение по доступному номеру на запрошенные даты",
+        "properties": {
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "roomTypeName": {
+            "type": "string",
+            "description": "Название типа номера",
+            "example": "Стандарт"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Максимальная вместимость",
+            "example": 2
+          },
+          "amenities": {
+            "type": "array",
+            "description": "Удобства номера",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ratePlanId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор тарифа"
+          },
+          "ratePlanName": {
+            "type": "string",
+            "description": "Название тарифа",
+            "example": "Гибкий"
+          },
+          "availableRooms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Минимальное доступное количество номеров на запрошенный период",
+            "example": 3
+          },
+          "checkIn": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата заезда"
+          },
+          "checkOut": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата выезда"
+          },
+          "nights": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Количество ночей",
+            "example": 2
+          },
+          "pricePerNight": {
+            "type": "number",
+            "description": "Средняя цена за ночь",
+            "example": 4900.00
+          },
+          "totalPrice": {
+            "type": "number",
+            "description": "Итоговая стоимость проживания",
+            "example": 9800.00
+          },
+          "currency": {
+            "type": "string",
+            "description": "Код валюты ISO 4217",
+            "example": "RUB"
+          },
+          "refundable": {
+            "type": "boolean",
+            "description": "Возвратный ли тариф"
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "description": "Условия отмены"
+          }
+        },
+        "required": [
+          "roomTypeId",
+          "roomTypeName",
+          "capacity",
+          "ratePlanId",
+          "ratePlanName",
+          "availableRooms",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "pricePerNight",
+          "totalPrice",
+          "currency",
+          "refundable"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261019-5_create_inventory_day_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: inventory_day
+            columns:
+              - column:
+                  name: room_type_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_rooms
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: available_rooms
+                  type: int
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_inventory_day_room_type
+            baseTableName: inventory_day
+            baseColumnNames: room_type_id
+            referencedTableName: room_type
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addPrimaryKey:
+            tableName: inventory_day
+            columnNames: room_type_id, date
+            constraintName: pk_inventory_day
+
+        - sql:
+            sql: |
+              ALTER TABLE inventory_day
+                  ADD CONSTRAINT ck_inventory_day_total_rooms_non_negative CHECK (total_rooms >= 0);
+              ALTER TABLE inventory_day
+                  ADD CONSTRAINT ck_inventory_day_available_rooms_non_negative CHECK (available_rooms >= 0);
+              ALTER TABLE inventory_day
+                  ADD CONSTRAINT ck_inventory_day_available_lte_total CHECK (available_rooms <= total_rooms);
+
+        - createIndex:
+            indexName: ix_inventory_day_date
+            tableName: inventory_day
+            columns:
+              - column:
+                  name: date

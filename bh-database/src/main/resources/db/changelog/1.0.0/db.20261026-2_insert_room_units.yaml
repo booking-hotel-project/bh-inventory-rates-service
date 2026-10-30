@@ -1,0 +1,164 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-2_insert_room_units
+      author: Safoev.DZ
+      changes:
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440101"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: room_number
+                  valueNumeric: 101
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440102"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: room_number
+                  valueNumeric: 102
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440103"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: room_number
+                  valueNumeric: 103
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440104"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: room_number
+                  valueNumeric: 104
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440105"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: room_number
+                  valueNumeric: 105
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440201"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: room_number
+                  valueNumeric: 201
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440202"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: room_number
+                  valueNumeric: 202
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440203"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: room_number
+                  valueNumeric: 203
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440301"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440003"
+              - column:
+                  name: room_number
+                  valueNumeric: 301
+              - column:
+                  name: status
+                  value: "OPEN"
+
+        - insert:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440302"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440003"
+              - column:
+                  name: room_number
+                  valueNumeric: 302
+              - column:
+                  name: status
+                  value: "OPEN"

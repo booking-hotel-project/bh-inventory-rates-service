@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-5_insert_inventory_days
+      author: Safoev.DZ
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO inventory_day (room_type_id, date, total_rooms, available_rooms)
+              SELECT
+                  ru.room_type_id,
+                  d::date,
+                  COUNT(*)::int,
+                  COUNT(*) FILTER (WHERE ru.status = 'OPEN')::int
+              FROM room_unit ru
+              CROSS JOIN generate_series(DATE '2026-01-01', DATE '2027-12-31', INTERVAL '1 day') AS d
+              GROUP BY ru.room_type_id, d::date

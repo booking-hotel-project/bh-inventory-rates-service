@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping package="ru.booking.hotel.domain.room">
+
+    <class name="ru.booking.hotel.domain.room.RoomUnit" table="room_unit">
+        <id name="id" column="id" type="java.util.UUID">
+            <generator class="org.hibernate.id.UUIDGenerator"/>
+        </id>
+
+        <property name="roomTypeId" column="room_type_id" not-null="true" type="java.util.UUID"/>
+        <property name="roomNumber" column="room_number" not-null="true" type="java.lang.Integer"/>
+        <property name="status" column="status" not-null="true">
+            <type name="org.hibernate.type.EnumType">
+                <param name="enumClass">ru.booking.hotel.domain.room.RoomStatus</param>
+                <param name="useNamed">true</param>
+            </type>
+        </property>
+    </class>
+
+</hibernate-mapping>

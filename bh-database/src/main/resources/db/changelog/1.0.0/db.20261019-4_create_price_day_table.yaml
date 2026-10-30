@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261019-4_create_price_day_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: price_day
+            columns:
+              - column:
+                  name: rate_plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_price_day_rate_plan
+            baseTableName: price_day
+            baseColumnNames: rate_plan_id
+            referencedTableName: rate_plan
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addPrimaryKey:
+            tableName: price_day
+            columnNames: rate_plan_id, date
+            constraintName: pk_price_day
+
+        - sql:
+            sql: |
+              ALTER TABLE price_day
+                  ADD CONSTRAINT ck_price_day_price_non_negative CHECK (price >= 0);
+
+        - createIndex:
+            indexName: ix_price_day_date
+            tableName: price_day
+            columns:
+              - column:
+                  name: date

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping package="ru.booking.hotel.domain.room">
+
+    <class name="ru.booking.hotel.domain.room.RoomType" table="room_type">
+        <id name="id" column="id" type="java.util.UUID">
+            <generator class="org.hibernate.id.UUIDGenerator"/>
+        </id>
+
+        <property name="name"      column="name"      not-null="true" unique="true"/>
+        <property name="capacity"  column="capacity"  not-null="true" type="java.lang.Integer"/>
+        <property name="amenities" column="amenities" type="io.hypersistence.utils.hibernate.type.json.JsonNodeBinaryType"/>
+    </class>
+
+</hibernate-mapping>

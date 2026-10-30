@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261019-2_create_room_unit_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: room_unit
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_type_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: room_number
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(255)
+                  defaultValue: OPEN
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_room_unit_room_type
+            baseTableName: room_unit
+            baseColumnNames: room_type_id
+            referencedTableName: room_type
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addUniqueConstraint:
+            tableName: room_unit
+            columnNames: room_number
+            constraintName: uq_room_unit_room_number
+
+        - sql:
+            sql: |
+              ALTER TABLE room_unit
+                  ADD CONSTRAINT ck_room_unit_room_number_positive CHECK (room_number > 0);
+              ALTER TABLE room_unit
+                  ADD CONSTRAINT ck_room_unit_status CHECK (status IN ('OPEN', 'DIRTY', 'CLEANING', 'INSPECTION', 'MAINTENANCE', 'OUT_OF_SERVICE'));
+
+        - createIndex:
+            indexName: ix_room_unit_room_type_id
+            tableName: room_unit
+            columns:
+              - column:
+                  name: room_type_id
+
+        - createIndex:
+            indexName: ix_room_unit_status
+            tableName: room_unit
+            columns:
+              - column:
+                  name: status

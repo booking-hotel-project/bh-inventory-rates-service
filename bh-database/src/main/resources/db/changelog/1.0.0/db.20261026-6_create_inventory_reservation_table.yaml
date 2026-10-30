@@ -1,0 +1,89 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-6_create_inventory_reservation_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: inventory_reservation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: booking_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: room_type_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: check_in
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: check_out
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_inventory_reservation_room_type
+            baseTableName: inventory_reservation
+            baseColumnNames: room_type_id
+            referencedTableName: room_type
+            referencedColumnNames: id
+            onDelete: RESTRICT
+
+        - addUniqueConstraint:
+            tableName: inventory_reservation
+            columnNames: booking_id
+            constraintName: uq_inventory_reservation_booking
+
+        - sql:
+            sql: |
+              ALTER TABLE inventory_reservation
+                  ADD CONSTRAINT ck_inventory_reservation_quantity CHECK (quantity > 0);
+              ALTER TABLE inventory_reservation
+                  ADD CONSTRAINT ck_inventory_reservation_dates CHECK (check_out > check_in);
+              ALTER TABLE inventory_reservation
+                  ADD CONSTRAINT ck_inventory_reservation_status CHECK (status IN ('RESERVED', 'RELEASED'));
+
+        - createIndex:
+            indexName: ix_inventory_reservation_room_type_dates
+            tableName: inventory_reservation
+            columns:
+              - column:
+                  name: room_type_id
+              - column:
+                  name: check_in
+              - column:
+                  name: check_out

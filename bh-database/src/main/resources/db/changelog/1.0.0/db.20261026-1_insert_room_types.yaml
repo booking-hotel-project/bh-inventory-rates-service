@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-1_insert_room_types
+      author: Safoev.DZ
+      changes:
+        - insert:
+            tableName: room_type
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: name
+                  value: "Стандарт"
+              - column:
+                  name: capacity
+                  valueNumeric: 2
+              - column:
+                  name: amenities
+                  valueComputed: "'[\"wifi\", \"tv\", \"airConditioning\", \"workspace\", \"safe\"]'::jsonb"
+
+        - insert:
+            tableName: room_type
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: name
+                  value: "Люкс"
+              - column:
+                  name: capacity
+                  valueNumeric: 3
+              - column:
+                  name: amenities
+                  valueComputed: "'[\"wifi\", \"tv\", \"airConditioning\", \"minibar\", \"bathtub\", \"balcony\", \"safe\", \"breakfast\"]'::jsonb"
+
+        - insert:
+            tableName: room_type
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440003"
+              - column:
+                  name: name
+                  value: "Студия"
+              - column:
+                  name: capacity
+                  valueNumeric: 4
+              - column:
+                  name: amenities
+                  valueComputed: "'[\"wifi\", \"tv\", \"airConditioning\", \"kitchen\", \"washingMachine\", \"workspace\"]'::jsonb"

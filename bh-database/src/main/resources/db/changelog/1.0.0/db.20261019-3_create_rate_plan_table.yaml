@@ -1,0 +1,72 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261019-3_create_rate_plan_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_type_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: base_price
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seasonal_markup_pct
+                  type: numeric(5,2)
+              - column:
+                  name: discount_pct
+                  type: numeric(5,2)
+              - column:
+                  name: cancellation_policy
+                  type: varchar(255)
+              - column:
+                  name: refundable
+                  type: boolean
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_rate_plan_room_type
+            baseTableName: rate_plan
+            baseColumnNames: room_type_id
+            referencedTableName: room_type
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addUniqueConstraint:
+            tableName: rate_plan
+            columnNames: room_type_id, name
+            constraintName: uq_rate_plan_room_type_name
+
+        - sql:
+            sql: |
+              ALTER TABLE rate_plan
+                  ADD CONSTRAINT ck_rate_plan_base_price_non_negative CHECK (base_price >= 0);
+              ALTER TABLE rate_plan
+                  ADD CONSTRAINT ck_rate_plan_seasonal_markup_pct CHECK (seasonal_markup_pct IS NULL OR (seasonal_markup_pct >= 0 AND seasonal_markup_pct <= 100));
+              ALTER TABLE rate_plan
+                  ADD CONSTRAINT ck_rate_plan_discount_pct CHECK (discount_pct IS NULL OR (discount_pct >= 0 AND discount_pct <= 100));
+
+        - createIndex:
+            indexName: ix_rate_plan_room_type_id
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: room_type_id

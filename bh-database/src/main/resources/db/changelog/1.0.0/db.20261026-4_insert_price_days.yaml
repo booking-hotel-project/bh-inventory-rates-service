@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-4_insert_price_days
+      author: Safoev.DZ
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO price_day (rate_plan_id, date, price, currency)
+              SELECT
+                  rp.id,
+                  d::date,
+                  ROUND(
+                      rp.base_price
+                      * (1 + (CASE
+                                  WHEN EXTRACT(MONTH FROM d) IN (6, 7, 8, 12)
+                                      THEN COALESCE(rp.seasonal_markup_pct, 0)
+                                  ELSE 0
+                              END) / 100)
+                      * (1 - COALESCE(rp.discount_pct, 0) / 100)
+                      * (CASE
+                             WHEN EXTRACT(ISODOW FROM d) IN (5, 6) THEN 1.10
+                             ELSE 1.00
+                         END),
+                      2
+                  )::numeric(12, 2),
+                  'RUB'
+              FROM rate_plan rp
+              CROSS JOIN generate_series(DATE '2026-01-01', DATE '2027-12-31', INTERVAL '1 day') AS d
+              WHERE rp.id IN (
+                  '770e8400-e29b-41d4-a716-446655440201',
+                  '770e8400-e29b-41d4-a716-446655440202',
+                  '770e8400-e29b-41d4-a716-446655440203',
+                  '770e8400-e29b-41d4-a716-446655440204',
+                  '770e8400-e29b-41d4-a716-446655440205',
+                  '770e8400-e29b-41d4-a716-446655440206'
+              )

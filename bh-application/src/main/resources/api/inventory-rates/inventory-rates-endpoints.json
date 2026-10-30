@@ -1,0 +1,1055 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inventory & Rates API",
+    "version": "1.0.0",
+    "description": "Inventory & Rates API — источник истины по номерному фонду, доступности, тарифам и ценам. Управляет типами номеров, физическими номерами, тарифами, ценами по датам и остатками номеров.",
+    "contact": {
+      "email": "dsafoev40@gmail.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "Room Types",
+      "description": "Типы номеров и их характеристики"
+    },
+    {
+      "name": "Room Units",
+      "description": "Физические номера и их технический статус"
+    },
+    {
+      "name": "Rate Plans",
+      "description": "Тарифы типов номеров"
+    },
+    {
+      "name": "Prices",
+      "description": "Цены тарифов по датам"
+    },
+    {
+      "name": "Inventory",
+      "description": "Остатки номеров по датам"
+    },
+    {
+      "name": "Availability",
+      "description": "Поиск и проверка доступности номеров"
+    }
+  ],
+  "paths": {
+    "/v1/inventory/room-types": {
+      "get": {
+        "tags": [
+          "Room Types"
+        ],
+        "summary": "Список типов номеров",
+        "description": "Возвращает типы номеров с возможностью фильтрации по вместимости и удобствам",
+        "operationId": "listRoomTypes",
+        "parameters": [
+          {
+            "name": "capacity",
+            "in": "query",
+            "required": false,
+            "description": "Минимальная вместимость номера",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "amenities",
+            "in": "query",
+            "required": false,
+            "description": "Обязательные удобства номера",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список типов номеров",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/RoomTypeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Room Types"
+        ],
+        "summary": "Создание типа номера",
+        "description": "Создаёт новый тип номера. Доступно менеджеру",
+        "operationId": "createRoomType",
+        "requestBody": {
+          "description": "Данные нового типа номера",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/CreateRoomTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Тип номера создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomTypeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/room-types/{roomTypeId}": {
+      "get": {
+        "tags": [
+          "Room Types"
+        ],
+        "summary": "Тип номера по идентификатору",
+        "description": "Возвращает карточку типа номера: вместимость, удобства",
+        "operationId": "getRoomType",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Тип номера найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomTypeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Room Types"
+        ],
+        "summary": "Обновление типа номера",
+        "description": "Полностью обновляет характеристики типа номера. Доступно менеджеру",
+        "operationId": "updateRoomType",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новые характеристики типа номера",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/UpdateRoomTypeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Тип номера обновлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomTypeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Room Types"
+        ],
+        "summary": "Удаление типа номера",
+        "description": "Удаляет тип номера, если к нему не привязаны физические номера и тарифы. Доступно менеджеру",
+        "operationId": "deleteRoomType",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Тип номера удалён"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/room-units": {
+      "get": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Список физических номеров",
+        "description": "Возвращает физические номера с фильтрацией по типу и статусу. Доступно персоналу",
+        "operationId": "listRoomUnits",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "query",
+            "required": false,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Статус номера",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "DIRTY",
+                "CLEANING",
+                "INSPECTION",
+                "MAINTENANCE",
+                "OUT_OF_SERVICE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список физических номеров",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/RoomUnitResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Создание физического номера",
+        "description": "Добавляет номер в номерной фонд. Доступно менеджеру",
+        "operationId": "createRoomUnit",
+        "requestBody": {
+          "description": "Данные нового номера",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/CreateRoomUnitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Номер создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomUnitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/room-units/{roomUnitId}": {
+      "get": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Физический номер по идентификатору",
+        "description": "Возвращает карточку физического номера",
+        "operationId": "getRoomUnit",
+        "parameters": [
+          {
+            "name": "roomUnitId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор физического номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Номер найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomUnitResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Обновление физического номера",
+        "description": "Обновляет номер комнаты и статус. Доступно менеджеру",
+        "operationId": "updateRoomUnit",
+        "parameters": [
+          {
+            "name": "roomUnitId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор физического номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новые данные номера",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/UpdateRoomUnitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Номер обновлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomUnitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Удаление физического номера",
+        "description": "Выводит номер из номерного фонда. Доступно менеджеру",
+        "operationId": "deleteRoomUnit",
+        "parameters": [
+          {
+            "name": "roomUnitId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор физического номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Номер удалён"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/room-units/{roomUnitId}/status": {
+      "patch": {
+        "tags": [
+          "Room Units"
+        ],
+        "summary": "Изменение статуса номера",
+        "description": "Меняет статус уборки или технический статус номера. Используется хаускипингом и инженером; при переходе в MAINTENANCE или OUT_OF_SERVICE номер исключается из доступного остатка",
+        "operationId": "updateRoomUnitStatus",
+        "parameters": [
+          {
+            "name": "roomUnitId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор физического номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новый статус номера",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/UpdateRoomUnitStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Статус изменён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RoomUnitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/rate-plans": {
+      "get": {
+        "tags": [
+          "Rate Plans"
+        ],
+        "summary": "Список тарифов",
+        "description": "Возвращает тарифы с фильтрацией по типу номера и возвратности",
+        "operationId": "listRatePlans",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "query",
+            "required": false,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "refundable",
+            "in": "query",
+            "required": false,
+            "description": "Признак возвратного тарифа",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список тарифов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/RatePlanResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rate Plans"
+        ],
+        "summary": "Создание тарифа",
+        "description": "Создаёт тариф для типа номера. Доступно менеджеру",
+        "operationId": "createRatePlan",
+        "requestBody": {
+          "description": "Данные нового тарифа",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/CreateRatePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Тариф создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RatePlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/rate-plans/{ratePlanId}": {
+      "get": {
+        "tags": [
+          "Rate Plans"
+        ],
+        "summary": "Тариф по идентификатору",
+        "description": "Возвращает карточку тарифа",
+        "operationId": "getRatePlan",
+        "parameters": [
+          {
+            "name": "ratePlanId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор тарифа",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Тариф найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RatePlanResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Rate Plans"
+        ],
+        "summary": "Обновление тарифа",
+        "description": "Полностью обновляет параметры тарифа. Доступно менеджеру",
+        "operationId": "updateRatePlan",
+        "parameters": [
+          {
+            "name": "ratePlanId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор тарифа",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новые параметры тарифа",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/UpdateRatePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Тариф обновлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "inventory-rates-response-models.json#/components/schemas/RatePlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          },
+          "409": {
+            "$ref": "../common/common-contract.json#/components/responses/ConflictErrorResponse"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Rate Plans"
+        ],
+        "summary": "Удаление тарифа",
+        "description": "Удаляет тариф вместе с ценами по датам. Доступно менеджеру",
+        "operationId": "deleteRatePlan",
+        "parameters": [
+          {
+            "name": "ratePlanId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор тарифа",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Тариф удалён"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/rate-plans/{ratePlanId}/prices": {
+      "get": {
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Цены тарифа за период",
+        "description": "Возвращает цены тарифа по датам в указанном диапазоне. Доступно менеджеру",
+        "operationId": "getRatePlanPrices",
+        "parameters": [
+          {
+            "name": "ratePlanId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор тарифа",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Начало периода включительно",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Конец периода включительно",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Цены тарифа",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/PriceDayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Массовое обновление цен тарифа",
+        "description": "Создаёт или обновляет цены тарифа по датам. Доступно менеджеру",
+        "operationId": "replaceRatePlanPrices",
+        "parameters": [
+          {
+            "name": "ratePlanId",
+            "in": "path",
+            "required": true,
+            "description": "Идентификатор тарифа",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Цены по датам",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/ReplacePriceDaysRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Цены сохранены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/PriceDayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/inventory-days": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Остатки номеров за период",
+        "description": "Возвращает остатки номеров типа по датам. Доступно менеджеру",
+        "operationId": "getInventoryDays",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "query",
+            "required": true,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Начало периода включительно",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Конец периода включительно",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Остатки номеров",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/InventoryDayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Массовое изменение остатков номеров",
+        "description": "Создаёт или обновляет остатки типа номера по датам. Доступно менеджеру",
+        "operationId": "replaceInventoryDays",
+        "requestBody": {
+          "description": "Остатки по датам",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "inventory-rates-request-models.json#/components/schemas/ReplaceInventoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Остатки сохранены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/InventoryDayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          },
+          "404": {
+            "$ref": "../common/common-contract.json#/components/responses/NotFoundErrorResponse"
+          }
+        }
+      }
+    },
+    "/v1/inventory/availability": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Поиск доступных номеров",
+        "description": "Проверяет доступность номеров на даты заезда и выезда и возвращает предложения с ценами по тарифам. Если availableRooms = 0 хотя бы на одну ночь, тип номера не попадает в ответ",
+        "operationId": "searchAvailability",
+        "parameters": [
+          {
+            "name": "checkIn",
+            "in": "query",
+            "required": true,
+            "description": "Дата заезда",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "checkOut",
+            "in": "query",
+            "required": true,
+            "description": "Дата выезда, должна быть позже даты заезда",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "guests",
+            "in": "query",
+            "required": true,
+            "description": "Количество гостей",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "description": "Минимальная цена за ночь",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "description": "Максимальная цена за ночь",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "amenities",
+            "in": "query",
+            "required": false,
+            "description": "Обязательные удобства номера",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "roomTypeId",
+            "in": "query",
+            "required": false,
+            "description": "Идентификатор типа номера",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "refundable",
+            "in": "query",
+            "required": false,
+            "description": "Только возвратные тарифы",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Доступные предложения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "inventory-rates-response-models.json#/components/schemas/AvailabilityResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../common/common-contract.json#/components/responses/ValidationErrorResponse"
+          }
+        }
+      }
+    }
+  }
+}

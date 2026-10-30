@@ -1,0 +1,387 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inventory & Rates API Commands",
+    "version": "1.0.0",
+    "description": "Команды для API управления номерным фондом, тарифами, ценами и остатками",
+    "contact": {
+      "email": "dsafoev40@gmail.com"
+    }
+  },
+  "paths": {
+  },
+  "components": {
+    "schemas": {
+      "CreateRoomTypeRequest": {
+        "type": "object",
+        "description": "Создание типа номера",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Название типа номера, например Стандарт",
+            "example": "Стандарт"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Максимальная вместимость, количество гостей",
+            "example": 2
+          },
+          "amenities": {
+            "type": "array",
+            "description": "Удобства номера",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "wifi",
+              "tv",
+              "airConditioning"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "capacity"
+        ]
+      },
+      "UpdateRoomTypeRequest": {
+        "type": "object",
+        "description": "Полное обновление типа номера",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Название типа номера",
+            "example": "Стандарт"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Максимальная вместимость, количество гостей",
+            "example": 2
+          },
+          "amenities": {
+            "type": "array",
+            "description": "Удобства номера",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "wifi",
+              "tv",
+              "airConditioning"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "capacity"
+        ]
+      },
+      "CreateRoomUnitRequest": {
+        "type": "object",
+        "description": "Создание физического номера",
+        "properties": {
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "roomNumber": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Номер комнаты",
+            "example": 101
+          },
+          "status": {
+            "type": "string",
+            "description": "Технический статус номера, по умолчанию OPEN",
+            "default": "OPEN",
+            "enum": [
+              "OPEN",
+              "DIRTY",
+              "CLEANING",
+              "INSPECTION",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "roomTypeId",
+          "roomNumber"
+        ]
+      },
+      "UpdateRoomUnitRequest": {
+        "type": "object",
+        "description": "Полное обновление физического номера",
+        "properties": {
+          "roomNumber": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Номер комнаты",
+            "example": 101
+          },
+          "status": {
+            "type": "string",
+            "description": "Технический статус номера",
+            "enum": [
+              "OPEN",
+              "DIRTY",
+              "CLEANING",
+              "INSPECTION",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "roomNumber",
+          "status"
+        ]
+      },
+      "UpdateRoomUnitStatusRequest": {
+        "type": "object",
+        "description": "Изменение статуса номера хаускипингом или инженером",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Новый статус номера",
+            "enum": [
+              "OPEN",
+              "DIRTY",
+              "CLEANING",
+              "INSPECTION",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateRatePlanRequest": {
+        "type": "object",
+        "description": "Создание тарифа для типа номера",
+        "properties": {
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Название тарифа",
+            "example": "Гибкий"
+          },
+          "basePrice": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "description": "Базовая цена за ночь",
+            "example": 4900.00
+          },
+          "seasonalMarkupPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.01,
+            "default": 0,
+            "description": "Сезонная наценка в процентах"
+          },
+          "discountPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.01,
+            "default": 0,
+            "description": "Скидка в процентах"
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Условия отмены",
+            "example": "Бесплатная отмена за 24 часа до заезда"
+          },
+          "refundable": {
+            "type": "boolean",
+            "description": "Возвратный ли тариф"
+          }
+        },
+        "required": [
+          "roomTypeId",
+          "name",
+          "basePrice",
+          "cancellationPolicy",
+          "refundable"
+        ]
+      },
+      "UpdateRatePlanRequest": {
+        "type": "object",
+        "description": "Полное обновление тарифа",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Название тарифа",
+            "example": "Гибкий"
+          },
+          "basePrice": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "description": "Базовая цена за ночь",
+            "example": 4900.00
+          },
+          "seasonalMarkupPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.01,
+            "default": 0,
+            "description": "Сезонная наценка в процентах"
+          },
+          "discountPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.01,
+            "default": 0,
+            "description": "Скидка в процентах"
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Условия отмены"
+          },
+          "refundable": {
+            "type": "boolean",
+            "description": "Возвратный ли тариф"
+          }
+        },
+        "required": [
+          "name",
+          "basePrice",
+          "cancellationPolicy",
+          "refundable"
+        ]
+      },
+      "PriceDayItem": {
+        "type": "object",
+        "description": "Цена тарифа на конкретную дату",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата, на которую действует цена"
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "description": "Цена за ночь",
+            "example": 4900.00
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "description": "Код валюты ISO 4217",
+            "example": "RUB"
+          }
+        },
+        "required": [
+          "date",
+          "price",
+          "currency"
+        ]
+      },
+      "ReplacePriceDaysRequest": {
+        "type": "object",
+        "description": "Массовая замена цен тарифа за период",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "description": "Цены по датам. Переданные даты создаются или обновляются",
+            "minItems": 1,
+            "maxItems": 731,
+            "items": {
+              "$ref": "#/components/schemas/PriceDayItem"
+            }
+          }
+        },
+        "required": [
+          "prices"
+        ]
+      },
+      "InventoryDayItem": {
+        "type": "object",
+        "description": "Остаток номеров типа на конкретную дату",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата, на которую задаётся остаток"
+          },
+          "totalRooms": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Всего номеров типа на дату",
+            "example": 5
+          },
+          "availableRooms": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "Доступно номеров на дату, не может превышать totalRooms",
+            "example": 5
+          }
+        },
+        "required": [
+          "date",
+          "totalRooms",
+          "availableRooms"
+        ]
+      },
+      "ReplaceInventoryRequest": {
+        "type": "object",
+        "description": "Массовое изменение остатков типа номера за период",
+        "properties": {
+          "roomTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор типа номера"
+          },
+          "days": {
+            "type": "array",
+            "description": "Остатки по датам. Переданные даты создаются или обновляются",
+            "minItems": 1,
+            "maxItems": 731,
+            "items": {
+              "$ref": "#/components/schemas/InventoryDayItem"
+            }
+          }
+        },
+        "required": [
+          "roomTypeId",
+          "days"
+        ]
+      }
+    }
+  }
+}

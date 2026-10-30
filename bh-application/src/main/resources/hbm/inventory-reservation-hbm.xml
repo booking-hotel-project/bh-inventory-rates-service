@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping package="ru.booking.hotel.domain.inventory">
+
+    <class name="ru.booking.hotel.domain.inventory.InventoryReservation" table="inventory_reservation">
+        <id name="id" column="id" type="java.util.UUID">
+            <generator class="org.hibernate.id.UUIDGenerator"/>
+        </id>
+
+        <property name="bookingId"  column="booking_id"  not-null="true" type="java.util.UUID"/>
+        <property name="roomTypeId" column="room_type_id" not-null="true" type="java.util.UUID"/>
+        <property name="checkIn"    column="check_in"    not-null="true" type="java.time.LocalDate"/>
+        <property name="checkOut"   column="check_out"   not-null="true" type="java.time.LocalDate"/>
+        <property name="quantity"   column="quantity"    not-null="true" type="java.lang.Integer"/>
+        <property name="status"     column="status"      not-null="true">
+            <type name="org.hibernate.type.EnumType">
+                <param name="enumClass">ru.booking.hotel.domain.inventory.ReservationStatus</param>
+                <param name="useNamed">true</param>
+            </type>
+        </property>
+        <property name="createdAt"  column="created_at"  not-null="true" type="java.time.OffsetDateTime"/>
+        <property name="updatedAt"  column="updated_at"  not-null="true" type="java.time.OffsetDateTime"/>
+    </class>
+
+</hibernate-mapping>

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261019-1_create_room_type_table
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: room_type
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: capacity
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amenities
+                  type: jsonb
+
+        - addUniqueConstraint:
+            tableName: room_type
+            columnNames: name
+            constraintName: uq_room_type_name
+
+        - sql:
+            sql: |
+              ALTER TABLE room_type
+                  ADD CONSTRAINT ck_room_type_capacity_positive CHECK (capacity > 0);

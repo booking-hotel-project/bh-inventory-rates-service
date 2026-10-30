@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+
+<hibernate-mapping package="ru.booking.hotel.domain.rate">
+
+    <class name="ru.booking.hotel.domain.rate.RatePlan" table="rate_plan">
+        <id name="id" column="id" type="java.util.UUID">
+            <generator class="org.hibernate.id.UUIDGenerator"/>
+        </id>
+
+        <property name="roomTypeId"         column="room_type_id"         not-null="true" type="java.util.UUID"/>
+        <property name="name"               column="name"                not-null="true"/>
+        <property name="basePrice"          column="base_price"          not-null="true" type="java.math.BigDecimal"/>
+        <property name="seasonalMarkupPct"  column="seasonal_markup_pct"  type="java.math.BigDecimal"/>
+        <property name="discountPct"        column="discount_pct"        type="java.math.BigDecimal"/>
+        <property name="cancellationPolicy" column="cancellation_policy"/>
+        <property name="refundable"         column="refundable"          not-null="true" type="java.lang.Boolean"/>
+    </class>
+
+</hibernate-mapping>

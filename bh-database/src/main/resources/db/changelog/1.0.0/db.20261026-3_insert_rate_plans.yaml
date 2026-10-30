@@ -1,0 +1,172 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261026-3_insert_rate_plans
+      author: Safoev.DZ
+      changes:
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440201"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: name
+                  value: "Гибкий"
+              - column:
+                  name: base_price
+                  valueNumeric: 4900.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 15.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 0.00
+              - column:
+                  name: cancellation_policy
+                  value: "Бесплатная отмена за 24 часа до заезда"
+              - column:
+                  name: refundable
+                  valueBoolean: true
+
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440202"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440001"
+              - column:
+                  name: name
+                  value: "Невозвратный"
+              - column:
+                  name: base_price
+                  valueNumeric: 4900.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 15.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 10.00
+              - column:
+                  name: cancellation_policy
+                  value: "Отмена невозможна, возврат не предусмотрен"
+              - column:
+                  name: refundable
+                  valueBoolean: false
+
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440203"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: name
+                  value: "Гибкий"
+              - column:
+                  name: base_price
+                  valueNumeric: 9800.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 20.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 0.00
+              - column:
+                  name: cancellation_policy
+                  value: "Бесплатная отмена за 24 часа до заезда"
+              - column:
+                  name: refundable
+                  valueBoolean: true
+
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440204"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440002"
+              - column:
+                  name: name
+                  value: "Невозвратный"
+              - column:
+                  name: base_price
+                  valueNumeric: 9800.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 20.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 10.00
+              - column:
+                  name: cancellation_policy
+                  value: "Отмена невозможна, возврат не предусмотрен"
+              - column:
+                  name: refundable
+                  valueBoolean: false
+
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440205"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440003"
+              - column:
+                  name: name
+                  value: "Гибкий"
+              - column:
+                  name: base_price
+                  valueNumeric: 6700.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 10.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 0.00
+              - column:
+                  name: cancellation_policy
+                  value: "Бесплатная отмена за 24 часа до заезда"
+              - column:
+                  name: refundable
+                  valueBoolean: true
+
+        - insert:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: id
+                  value: "770e8400-e29b-41d4-a716-446655440206"
+              - column:
+                  name: room_type_id
+                  value: "770e8400-e29b-41d4-a716-446655440003"
+              - column:
+                  name: name
+                  value: "Невозвратный"
+              - column:
+                  name: base_price
+                  valueNumeric: 6700.00
+              - column:
+                  name: seasonal_markup_pct
+                  valueNumeric: 10.00
+              - column:
+                  name: discount_pct
+                  valueNumeric: 10.00
+              - column:
+                  name: cancellation_policy
+                  value: "Отмена невозможна, возврат не предусмотрен"
+              - column:
+                  name: refundable
+                  valueBoolean: false
