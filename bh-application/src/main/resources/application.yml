@@ -57,3 +57,20 @@ app:
       inventory-reservation-failed: inventory.reservation_failed
       room-status-changed: room.status_changed
       room-out-of-service: room.out_of_service
+
+audit-proof:
+  enabled: true
+  chain-id: inventory
+  web:
+    enabled: true
+  keys:
+    enabled: true
+    provider: auto
+    algorithm: Ed25519
+    key-id: hotel-inventory-local
+    auto:
+      directory: /app/audit-keys/inventory
+  checkpoints:
+    enabled: true
+    initial-delay: PT5S
+    fixed-delay: PT10S

@@ -32,3 +32,6 @@ databaseChangeLog:
   - include:
       relativeToChangelogFile: true
       file: db.20261026-6_create_inventory_reservation_table.yaml
+  - include:
+      relativeToChangelogFile: true
+      file: db.20261115-1_add_rate_plan_cancellation_rules.yaml

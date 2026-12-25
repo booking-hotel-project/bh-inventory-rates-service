@@ -10,6 +10,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.application.api.inventoryrates.model.InventoryDayItem;
 import ru.booking.hotel.application.api.inventoryrates.model.InventoryDayResponse;
 import ru.booking.hotel.application.api.inventoryrates.model.ReplaceInventoryRequest;
@@ -48,6 +50,7 @@ public class InventoryApplicationService {
                 .toList();
     }
 
+    @Audit(eventType = "INVENTORY_DAYS_REPLACED", targetId = "#replaceInventoryRequest.roomTypeId")
     @Transactional
     public List<InventoryDayResponse> replaceInventoryDays(
             ReplaceInventoryRequest replaceInventoryRequest) {

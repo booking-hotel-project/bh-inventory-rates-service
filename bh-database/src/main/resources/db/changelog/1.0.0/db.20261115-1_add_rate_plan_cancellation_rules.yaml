@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261115-1_add_rate_plan_cancellation_rules
+      author: Safoev.DZ
+      changes:
+        - addColumn:
+            tableName: rate_plan
+            columns:
+              - column:
+                  name: free_cancellation_hours
+                  type: int
+                  defaultValueNumeric: 24
+                  constraints:
+                    nullable: false
+              - column:
+                  name: late_cancellation_fee_pct
+                  type: numeric(5,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+        - sql:
+            sql: |
+              ALTER TABLE rate_plan
+                  ADD CONSTRAINT ck_rate_plan_free_cancellation_hours
+                  CHECK (free_cancellation_hours >= 0);
+              ALTER TABLE rate_plan
+                  ADD CONSTRAINT ck_rate_plan_late_fee_pct
+                  CHECK (late_cancellation_fee_pct >= 0 AND late_cancellation_fee_pct <= 100);
+
+              UPDATE rate_plan
+              SET free_cancellation_hours = 24,
+                  late_cancellation_fee_pct = 50
+              WHERE refundable = true;
+
+              UPDATE rate_plan
+              SET free_cancellation_hours = 0,
+                  late_cancellation_fee_pct = 100
+              WHERE refundable = false;

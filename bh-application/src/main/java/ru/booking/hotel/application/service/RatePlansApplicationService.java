@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.application.api.inventoryrates.model.CreateRatePlanRequest;
 import ru.booking.hotel.application.api.inventoryrates.model.RatePlanResponse;
 import ru.booking.hotel.application.api.inventoryrates.model.UpdateRatePlanRequest;
@@ -32,6 +34,7 @@ public class RatePlansApplicationService {
     RatePlanRepository ratePlanRepository;
     RoomRepository roomRepository;
 
+    @Audit(eventType = "RATE_PLAN_CREATED", targetId = "#result.id")
     @Transactional
     public RatePlanResponse createRatePlan(CreateRatePlanRequest createRatePlanRequest) {
         log.info(
@@ -86,6 +89,7 @@ public class RatePlansApplicationService {
                 .toList();
     }
 
+    @Audit(eventType = "RATE_PLAN_UPDATED", targetId = "#ratePlanId")
     @Transactional
     public RatePlanResponse updateRatePlan(UUID ratePlanId, UpdateRatePlanRequest updateRatePlanRequest) {
         log.info("Получен запрос на обновление тарифа: id={}", ratePlanId);
@@ -113,6 +117,7 @@ public class RatePlansApplicationService {
         return toResponse(updatedRatePlan);
     }
 
+    @Audit(eventType = "RATE_PLAN_DELETED", targetId = "#ratePlanId")
     @Transactional
     public void deleteRatePlan(UUID ratePlanId) {
         log.info("Получен запрос на удаление тарифа: id={}", ratePlanId);

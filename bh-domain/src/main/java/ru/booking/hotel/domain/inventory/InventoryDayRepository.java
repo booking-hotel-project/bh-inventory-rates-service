@@ -35,6 +35,19 @@ public class InventoryDayRepository {
         );
     }
 
+    public List<InventoryDay> findByDateRange(LocalDate from, LocalDate to) {
+        return jdbcTemplate.query(
+                """
+                SELECT room_type_id, date, total_rooms, available_rooms
+                FROM inventory_day
+                WHERE date BETWEEN :from AND :to
+                ORDER BY room_type_id, date
+                """,
+                Map.of("from", from, "to", to),
+                new InventoryDayRowMapper()
+        );
+    }
+
     public void saveAll(UUID roomTypeId, List<InventoryDay> days) {
         if (days == null || days.isEmpty()) {
             return;

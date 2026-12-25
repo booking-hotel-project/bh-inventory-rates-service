@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.application.api.inventoryrates.model.CreateRoomUnitRequest;
 import ru.booking.hotel.application.api.inventoryrates.model.RoomUnitResponse;
 import ru.booking.hotel.application.api.inventoryrates.model.UpdateRoomUnitRequest;
@@ -38,6 +40,7 @@ public class RoomUnitsApplicationService {
     RoomRepository roomRepository;
     InventoryDayRepository inventoryDayRepository;
 
+    @Audit(eventType = "ROOM_UNIT_CREATED", targetId = "#result.id")
     @Transactional
     public RoomUnitResponse createRoomUnit(CreateRoomUnitRequest createRoomUnitRequest) {
         log.info(
@@ -133,6 +136,13 @@ public class RoomUnitsApplicationService {
         return toResponse(updatedRoomUnit);
     }
 
+    @Audit(
+            eventType = "ROOM_UNIT_STATUS_CHANGED",
+            targetId = "#roomUnitId",
+            details = {
+                    @AuditDetail(key = "status", value = "#updateRoomUnitStatusRequest.status")
+            }
+    )
     @Transactional
     public RoomUnitResponse updateRoomUnitStatus(
             UUID roomUnitId, UpdateRoomUnitStatusRequest updateRoomUnitStatusRequest) {
@@ -144,6 +154,13 @@ public class RoomUnitsApplicationService {
         return toResponse(changeStatus(roomUnit, newStatus));
     }
 
+    @Audit(
+            eventType = "ROOM_UNIT_STATUS_CHANGED",
+            targetId = "#roomUnitId",
+            details = {
+                    @AuditDetail(key = "status", value = "#newStatus")
+            }
+    )
     @Transactional
     public void applyStatusChange(UUID roomUnitId, RoomStatus newStatus) {
         log.info(
@@ -156,6 +173,7 @@ public class RoomUnitsApplicationService {
         changeStatus(roomUnit, newStatus);
     }
 
+    @Audit(eventType = "ROOM_UNIT_DELETED", targetId = "#roomUnitId")
     @Transactional
     public void deleteRoomUnit(UUID roomUnitId) {
         log.info("Получен запрос на удаление физического номера: id={}", roomUnitId);

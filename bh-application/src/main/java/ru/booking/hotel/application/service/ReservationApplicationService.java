@@ -9,6 +9,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.domain.error.BusinessException;
 import ru.booking.hotel.domain.error.CommonErrorReason;
 import ru.booking.hotel.domain.error.NotFoundException;
@@ -99,6 +101,75 @@ public class ReservationApplicationService {
         );
 
         return new ReservationResult(reservation, false);
+    }
+
+    @Audit(
+            eventType = "INVENTORY_RESERVATION_RESCHEDULED",
+            targetId = "#bookingId",
+            details = {
+                    @AuditDetail(key = "roomTypeId", value = "#roomTypeId"),
+                    @AuditDetail(key = "checkIn", value = "#checkIn"),
+                    @AuditDetail(key = "checkOut", value = "#checkOut")
+            }
+    )
+    @Transactional
+    public InventoryReservation reschedule(
+            UUID bookingId,
+            UUID roomTypeId,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            Integer quantity) {
+        int nights = validate(bookingId, roomTypeId, checkIn, checkOut, quantity);
+
+        InventoryReservation reservation = reservationRepository.findByBookingId(bookingId)
+                .orElseThrow(() -> new NotFoundException(
+                        CommonErrorReason.InvalidRequestErrorReason.builder()
+                                .message("Резерв для брони " + bookingId + " не найден")
+                                .build()
+                ));
+
+        if (reservation.getStatus() != ReservationStatus.RESERVED) {
+            throw new BusinessException(ReservationErrorReason.BookingAlreadyReleasedErrorReason.builder()
+                    .bookingId(bookingId)
+                    .build());
+        }
+
+        roomRepository.findById(roomTypeId)
+                .orElseThrow(() -> new NotFoundException(
+                        RoomErrorReason.RoomTypeNotFoundErrorReason.builder()
+                                .id(roomTypeId)
+                                .build()
+                ));
+
+        UUID oldRoomTypeId = reservation.getRoomTypeId();
+        LocalDate oldCheckIn = reservation.getCheckIn();
+        LocalDate oldCheckOut = reservation.getCheckOut();
+        int oldQuantity = reservation.getQuantity();
+
+        inventoryDayRepository.release(oldRoomTypeId, oldCheckIn, oldCheckOut, oldQuantity);
+
+        int updatedDays = inventoryDayRepository.reserve(roomTypeId, checkIn, checkOut, quantity);
+        if (updatedDays != nights) {
+            inventoryDayRepository.reserve(oldRoomTypeId, oldCheckIn, oldCheckOut, oldQuantity);
+            throw new BusinessException(ReservationErrorReason.InsufficientInventoryErrorReason.builder()
+                    .bookingId(bookingId)
+                    .roomTypeId(roomTypeId)
+                    .checkIn(checkIn)
+                    .checkOut(checkOut)
+                    .quantity(quantity)
+                    .build());
+        }
+
+        reservation.setRoomTypeId(roomTypeId);
+        reservation.setCheckIn(checkIn);
+        reservation.setCheckOut(checkOut);
+        reservation.setQuantity(quantity);
+        reservation.setUpdatedAt(OffsetDateTime.now());
+        reservationRepository.update(reservation);
+
+        log.info("Резерв перенесён: bookingId={}, roomTypeId={}, {} - {}",
+                bookingId, roomTypeId, checkIn, checkOut);
+        return reservation;
     }
 
     @Transactional

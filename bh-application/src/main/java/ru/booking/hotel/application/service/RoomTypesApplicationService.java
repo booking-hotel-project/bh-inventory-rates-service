@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.application.api.inventoryrates.model.CreateRoomTypeRequest;
 import ru.booking.hotel.application.api.inventoryrates.model.RoomTypeResponse;
 import ru.booking.hotel.application.api.inventoryrates.model.UpdateRoomTypeRequest;
@@ -34,6 +36,7 @@ public class RoomTypesApplicationService {
     RoomRepository roomRepository;
     ObjectMapper objectMapper;
 
+    @Audit(eventType = "ROOM_TYPE_CREATED", targetId = "#result.id")
     @Transactional
     public RoomTypeResponse createRoomType(CreateRoomTypeRequest createRoomTypeRequest) {
         log.info("Получен запрос на создание типа номера: name={}", createRoomTypeRequest.getName());
@@ -76,6 +79,7 @@ public class RoomTypesApplicationService {
                 .toList();
     }
 
+    @Audit(eventType = "ROOM_TYPE_UPDATED", targetId = "#roomTypeId")
     @Transactional
     public RoomTypeResponse updateRoomType(UUID roomTypeId, UpdateRoomTypeRequest updateRoomTypeRequest) {
         log.info("Получен запрос на обновление типа номера: id={}", roomTypeId);
@@ -99,6 +103,7 @@ public class RoomTypesApplicationService {
         return toResponse(updatedRoomType);
     }
 
+    @Audit(eventType = "ROOM_TYPE_DELETED", targetId = "#roomTypeId")
     @Transactional
     public void deleteRoomType(UUID roomTypeId) {
         log.info("Получен запрос на удаление типа номера: id={}", roomTypeId);

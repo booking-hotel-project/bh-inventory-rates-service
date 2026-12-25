@@ -1,5 +1,6 @@
 package ru.booking.hotel.domain.rate;
 
+import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,26 @@ public class RatePlanRepository {
                 new RatePlanRowMapper()
         );
         return ratePlans.stream().findFirst();
+    }
+
+    public Optional<RatePlanCancellationPolicy> findCancellationPolicy(UUID id) {
+        List<RatePlanCancellationPolicy> policies = jdbcTemplate.query(
+                """
+                SELECT id, refundable, cancellation_policy,
+                       free_cancellation_hours, late_cancellation_fee_pct
+                FROM rate_plan
+                WHERE id = :id
+                """,
+                Map.of("id", id),
+                (rs, rowNum) -> new RatePlanCancellationPolicy(
+                        rs.getObject("id", UUID.class),
+                        rs.getBoolean("refundable"),
+                        rs.getString("cancellation_policy"),
+                        rs.getInt("free_cancellation_hours"),
+                        rs.getBigDecimal("late_cancellation_fee_pct")
+                )
+        );
+        return policies.stream().findFirst();
     }
 
     public List<RatePlan> findAll(UUID roomTypeId, Boolean refundable) {

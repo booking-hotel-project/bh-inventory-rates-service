@@ -10,6 +10,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ru.safoev.audit.aop.Audit;
+import ru.safoev.audit.aop.AuditDetail;
 import ru.booking.hotel.application.api.inventoryrates.model.PriceDayItem;
 import ru.booking.hotel.application.api.inventoryrates.model.PriceDayResponse;
 import ru.booking.hotel.application.api.inventoryrates.model.ReplacePriceDaysRequest;
@@ -47,6 +49,7 @@ public class PricesApplicationService {
                 .toList();
     }
 
+    @Audit(eventType = "RATE_PLAN_PRICES_REPLACED", targetId = "#ratePlanId")
     @Transactional
     public List<PriceDayResponse> replaceRatePlanPrices(
             UUID ratePlanId, ReplacePriceDaysRequest replacePriceDaysRequest) {
